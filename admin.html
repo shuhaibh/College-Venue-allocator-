@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel - Auditorium Hub</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      --warning-gradient: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+      --danger-gradient: linear-gradient(135deg, #ff6b6b 0%, #ff8e8e 100%);
+      --glass-bg: rgba(255, 255, 255, 0.15);
+      --glass-border: rgba(255, 255, 255, 0.2);
+      --shadow-soft: 0 8px 32px rgba(31, 38, 135, 0.37);
+      --shadow-hover: 0 12px 40px rgba(31, 38, 135, 0.5);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: 
+        radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.3) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      box-shadow: var(--shadow-soft);
+      transition: all 0.3s ease;
+    }
+
+    .glass-card:hover {
+      box-shadow: var(--shadow-hover);
+    }
+
+    .container {
+      max-width: 1400px;
+      padding: 20px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 2rem;
+      color: white;
+    }
+
+    .header h1 {
+      font-size: 3rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+      background: linear-gradient(45deg, #fff, #e0e7ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .header p {
+      font-size: 1.2rem;
+      opacity: 0.9;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .admin-profile {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      padding: 1.5rem;
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      color: white;
+    }
+
+    .admin-avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: var(--primary-gradient);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      font-weight: 600;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      padding: 2rem;
+      border-radius: 20px;
+      color: white;
+      text-align: center;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+      transition: all 0.3s ease;
+      transform: scale(0);
+    }
+
+    .stat-card:hover::before {
+      transform: scale(1);
+    }
+
+    .stat-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .stat-pending {
+      background: var(--warning-gradient);
+      color: #333;
+    }
+
+    .stat-approved {
+      background: var(--success-gradient);
+    }
+
+    .stat-rejected {
+      background: var(--danger-gradient);
+    }
+
+    .stat-total {
+      background: var(--primary-gradient);
+    }
+
+    .stat-number {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+      font-size: 1rem;
+      opacity: 0.9;
+      font-weight: 600;
+    }
+
+    .section-title {
+      color: white;
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .nav-pills {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 2rem;
+      padding: 15px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 50px;
+      backdrop-filter: blur(10px);
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .nav-pills .nav-link {
+      border-radius: 50px;
+      color: rgba(255, 255, 255, 0.7);
+      font-weight: 600;
+      padding: 15px 25px;
+      transition: all 0.3s ease;
+      border: none;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .nav-pills .nav-link.active {
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+    }
+
+    .nav-pills .nav-link:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+    }
+
+    .booking-table-container {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 2rem;
+      overflow-x: auto;
+    }
+
+    .table {
+      color: rgb(0, 0, 0);
+      margin-bottom: 0;
+    }
+
+    .table th {
+      border-color: rgba(255, 255, 255, 0.2);
+      color: rgb(0, 0, 0);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-size: 0.9rem;
+      padding: 1rem 0.75rem;
+    }
+
+    .table td {
+      border-color: rgba(255, 255, 255, 0.1);
+      color: rgba(0, 0, 0, 0.9);
+      padding: 1rem 0.75rem;
+      vertical-align: middle;
+    }
+
+    .table tbody tr {
+      transition: all 0.3s ease;
+    }
+
+    .table tbody tr:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .badge {
+      padding: 8px 15px;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+
+    .status-pending {
+      background: var(--warning-gradient);
+      color: #333;
+    }
+
+    .status-approved {
+      background: var(--success-gradient);
+    }
+
+    .status-rejected {
+      background: var(--danger-gradient);
+    }
+
+    .btn {
+      border-radius: 50px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      border: none;
+    }
+
+    .btn-success {
+      background: var(--success-gradient);
+      padding: 8px 15px;
+    }
+
+    .btn-success:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(79, 172, 254, 0.4);
+    }
+
+    .btn-danger {
+      background: var(--danger-gradient);
+      padding: 8px 15px;
+    }
+
+    .btn-danger:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4);
+    }
+
+    .btn-outline-light {
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      color: white;
+      padding: 12px 25px;
+    }
+
+    .btn-outline-light:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.5);
+      color: white;
+    }
+
+    .btn-primary {
+      background: var(--primary-gradient);
+      padding: 12px 25px;
+    }
+
+    .form-control, .form-select {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 15px;
+      color: white;
+      padding: 12px 15px;
+    }
+
+    .form-control:focus, .form-select:focus {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 255, 255, 0.4);
+      box-shadow: 0 0 0 0.2rem rgba(255, 255, 255, 0.25);
+      color: white;
+    }
+
+    .form-control::placeholder {
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .form-select option {
+      background: #6c5ce7;
+      color: white;
+    }
+
+    .alert {
+      border: none;
+      border-radius: 15px;
+      padding: 1rem 1.5rem;
+      margin-bottom: 1.5rem;
+      backdrop-filter: blur(10px);
+    }
+
+    .alert-success {
+      background: rgba(76, 175, 80, 0.2);
+      border: 1px solid rgba(76, 175, 80, 0.3);
+      color: #c8e6c9;
+    }
+
+    .alert-danger {
+      background: rgba(244, 67, 54, 0.2);
+      border: 1px solid rgba(244, 67, 54, 0.3);
+      color: #ffcdd2;
+    }
+
+    .user-management {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .user-list {
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    .user-item {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 15px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      color: white;
+      transition: all 0.3s ease;
+    }
+
+    .user-item:hover {
+      background: rgba(255, 255, 255, 0.15);
+      transform: translateX(5px);
+    }
+
+    .floating-elements {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .floating-elements::before,
+    .floating-elements::after {
+      content: '';
+      position: absolute;
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.05);
+      animation: float 20s infinite linear;
+    }
+
+    .floating-elements::before {
+      top: 10%;
+      left: 10%;
+      animation-delay: 0s;
+    }
+
+    .floating-elements::after {
+      bottom: 10%;
+      right: 10%;
+      animation-delay: -10s;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-20px) rotate(180deg); }
+    }
+
+    @media (max-width: 768px) {
+      .header h1 {
+        font-size: 2rem;
+      }
+      
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .admin-profile {
+        flex-direction: column;
+        text-align: center;
+      }
+      
+      .nav-pills {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      
+      .table-responsive {
+        font-size: 0.875rem;
+      }
+    }
+
+    .no-data {
+      text-align: center;
+      padding: 3rem;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .no-data i {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      opacity: 0.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="floating-elements"></div>
+  
+  <div class="container mt-4">
+    <!-- Header -->
+    <div class="header">
+      <h1><i class="fas fa-cogs"></i> Admin Dashboard</h1>
+      <p>Manage bookings and users with ease</p>
+    </div>
+
+    <!-- Admin Profile -->
+    <div class="admin-profile">
+      <div class="admin-avatar">
+        <i class="fas fa-user-shield"></i>
+      </div>
+      <div class="flex-grow-1">
+        <h4 class="mb-1">Administrator</h4>
+        <p class="mb-0 opacity-75" id="adminEmail">admin@rit.com</p>
+      </div>
+      <button id="logoutBtn" class="btn btn-outline-light">
+        <i class="fas fa-sign-out-alt me-2"></i>Logout
+      </button>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="stats-grid">
+      <div class="stat-card stat-total glass-card">
+        <div class="stat-number" id="totalBookings">0</div>
+        <div class="stat-label">
+          <i class="fas fa-calendar-alt me-1"></i>Total Bookings
+        </div>
+      </div>
+      <div class="stat-card stat-pending glass-card">
+        <div class="stat-number" id="pendingBookings">0</div>
+        <div class="stat-label">
+          <i class="fas fa-clock me-1"></i>Pending Review
+        </div>
+      </div>
+      <div class="stat-card stat-approved glass-card">
+        <div class="stat-number" id="approvedBookings">0</div>
+        <div class="stat-label">
+          <i class="fas fa-check-circle me-1"></i>Approved
+        </div>
+      </div>
+      <div class="stat-card stat-rejected glass-card">
+        <div class="stat-number" id="rejectedBookings">0</div>
+        <div class="stat-label">
+          <i class="fas fa-times-circle me-1"></i>Rejected
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <ul class="nav nav-pills" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="bookings-tab" data-bs-toggle="pill" data-bs-target="#bookings-section">
+          <i class="fas fa-list-ul"></i>Manage Bookings
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="users-tab" data-bs-toggle="pill" data-bs-target="#users-section">
+          <i class="fas fa-users"></i>User Management
+        </button>
+      </li>
+    </ul>
+
+    <div class="tab-content">
+      <!-- Bookings Management Section -->
+      <div class="tab-pane fade show active" id="bookings-section">
+        <div class="booking-table-container">
+          <div class="section-title mb-4">
+            <i class="fas fa-calendar-check"></i>
+            Booking Requests
+          </div>
+          
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th><i class="fas fa-user me-2"></i>Name</th>
+                  <th><i class="fas fa-users me-2"></i>Type</th>
+                  <th><i class="fas fa-building me-2"></i>Venue</th>
+                  <th><i class="fas fa-calendar me-2"></i>Date</th>
+                  <th><i class="fas fa-clock me-2"></i>Time</th>
+                  <th><i class="fas fa-clipboard me-2"></i>Reason</th>
+                  <th><i class="fas fa-flag me-2"></i>Status</th>
+                  <th><i class="fas fa-cogs me-2"></i>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="bookingTableBody">
+                <!-- Bookings will be populated here -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- User Management Section -->
+      <div class="tab-pane fade" id="users-section">
+        <div class="user-management">
+          <div class="section-title mb-4">
+            <i class="fas fa-user-plus"></i>
+            Add New User
+          </div>
+          
+          <form id="addUserForm" class="mb-4">
+            <div class="row">
+              <div class="col-md-5">
+                <input type="email" id="newUserEmail" class="form-control" placeholder="Enter email address" required>
+              </div>
+              <div class="col-md-5">
+                <input type="password" id="newUserPassword" class="form-control" placeholder="Enter password" required>
+              </div>
+              <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">
+                  <i class="fas fa-plus me-2"></i>Add User
+                </button>
+              </div>
+            </div>
+          </form>
+          <div id="addUserMessage"></div>
+        </div>
+
+        <div class="user-management">
+          <div class="section-title mb-4">
+            <i class="fas fa-users"></i>
+            Registered Users
+          </div>
+          <div id="userList" class="user-list">
+            <div class="text-center text-white">
+              <i class="fas fa-spinner fa-spin fa-2x"></i>
+              <p class="mt-2">Loading users...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Access Denied Message -->
+    <div id="adminMessage"></div>
+  </div>
+
+  <!-- Firebase Scripts -->
+  <script src="https://www.gstatic.com/firebasejs/10.4.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.4.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.4.0/firebase-auth-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    // Firebase Configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyC-qQIeTkZKMmyES89mra9j9_kdv1wevWo",
+      authDomain: "auditorium-booking-request.firebaseapp.com",
+      projectId: "auditorium-booking-request",
+      storageBucket: "auditorium-booking-request.firebasestorage.app",
+      messagingSenderId: "844459597072",
+      appId: "1:844459597072:web:b9d1e66a8b6043f2621995"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    const auth = firebase.auth();
+    const adminEmail = "admin@rit.com";
+
+    let bookingStats = { total: 0, pending: 0, approved: 0, rejected: 0 };
+
+    // Auth State Management
+    firebase.auth().onAuthStateChanged((user) => {
+      if (user) {
+        if (user.email === adminEmail) {
+          loadBookings();
+          fetchUsers();
+        } else {
+          document.getElementById("adminMessage").innerHTML =
+            '<div class="alert alert-danger text-center"><i class="fas fa-exclamation-triangle me-2"></i>Access denied. Only administrators can view this page.</div>';
+          document.querySelectorAll('.glass-card, .booking-table-container, .user-management, .nav-pills, .stats-grid').forEach(el => {
+            if (el) el.style.display = 'none';
+          });
+        }
+      } else {
+        window.location.href = "index.html";
+      }
+    });
+
+    // Update Statistics
+    function updateStats() {
+      document.getElementById('totalBookings').textContent = bookingStats.total;
+      document.getElementById('pendingBookings').textContent = bookingStats.pending;
+      document.getElementById('approvedBookings').textContent = bookingStats.approved;
+      document.getElementById('rejectedBookings').textContent = bookingStats.rejected;
+    }
+
+    // Load Bookings with Real-time Updates
+    function loadBookings() {
+      const tableBody = document.getElementById('bookingTableBody');
+      
+      db.collection("bookings").orderBy("date").onSnapshot((snapshot) => {
+        tableBody.innerHTML = '';
+        
+        // Reset stats
+        bookingStats = { total: 0, pending: 0, approved: 0, rejected: 0 };
+        
+        if (snapshot.empty) {
+          tableBody.innerHTML = `
+            <tr>
+              <td colspan="8" class="text-center py-4">
+                <div class="no-data">
+                  <i class="fas fa-calendar-times"></i>
+                  <p class="mb-0">No booking requests found.</p>
+                </div>
+              </td>
+            </tr>
+          `;
+          updateStats();
+          return;
+        }
+
+        snapshot.forEach((doc) => {
+          const data = doc.data();
+          
+          // Update statistics
+          bookingStats.total++;
+          bookingStats[data.status.toLowerCase()]++;
+          
+          const row = document.createElement('tr');
+          
+          // Format date
+          const bookingDate = new Date(data.date);
+          const formattedDate = bookingDate.toLocaleDateString('en-US', {
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric'
+          });
+
+          row.innerHTML = `
+            <td>
+              <div class="fw-bold">${data.requesterName}</div>
+              <small class="opacity-75">${data.userEmail}</small>
+            </td>
+            <td>${data.userType}</td>
+            <td>
+              <i class="fas fa-building me-2"></i>${data.room}
+            </td>
+            <td>${formattedDate}</td>
+            <td>
+              <i class="fas fa-clock me-1"></i>${data.slot}
+            </td>
+            <td>
+              <div style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" 
+                   title="${data.reason}">
+                ${data.reason}
+              </div>
+            </td>
+            <td>
+              <span class="badge status-${data.status.toLowerCase()}">
+                ${getStatusIcon(data.status)} ${data.status}
+              </span>
+            </td>
+            <td>
+              ${data.status === "Pending" ? `
+                <button class="btn btn-success btn-sm me-1" onclick="updateStatus('${doc.id}', 'Approved')" title="Approve">
+                  <i class="fas fa-check"></i>
+                </button>
+                <button class="btn btn-danger btn-sm" onclick="updateStatus('${doc.id}', 'Rejected')" title="Reject">
+                  <i class="fas fa-times"></i>
+                </button>
+              ` : `
+                <span class="text-muted">
+                  <i class="fas fa-minus"></i>
+                </span>
+              `}
+            </td>
+          `;
+          tableBody.appendChild(row);
+        });
+        
+        updateStats();
+      }, (error) => {
+        console.error("Error loading bookings:", error);
+        tableBody.innerHTML = `
+          <tr>
+            <td colspan="8" class="text-center py-4">
+              <div class="alert alert-danger">
+                <i class="fas fa-exclamation-triangle me-2"></i>Error loading bookings: ${error.message}
+              </div>
+            </td>
+          </tr>
+        `;
+      });
+    }
+
+    function getStatusIcon(status) {
+      switch(status.toLowerCase()) {
+        case 'approved': return '<i class="fas fa-check me-1"></i>';
+        case 'rejected': return '<i class="fas fa-times me-1"></i>';
+        case 'pending': return '<i class="fas fa-clock me-1"></i>';
+        default: return '';
+      }
+    }
+
+    // Update Booking Status
+    window.updateStatus = function(id, newStatus) {
+      const statusText = newStatus === 'Approved' ? 'approve' : 'reject';
+      
+      if (confirm(`Are you sure you want to ${statusText} this booking?`)) {
+        db.collection("bookings").doc(id).update({
+          status: newStatus,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }).then(() => {
+          // Success feedback could be added here
+        }).catch((error) => {
+          alert('Error updating status: ' + error.message);
+        });
+      }
+    };
+
+    // Add User Handler
+    document.getElementById('addUserForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const email = document.getElementById('newUserEmail').value;
+      const password = document.getElementById('newUserPassword').value;
+      const messageDiv = document.getElementById('addUserMessage');
+      const submitBtn = this.querySelector('button[type="submit"]');
+      
+      // Show loading state
+      const originalText = submitBtn.innerHTML;
+      submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Adding...';
+      submitBtn.disabled = true;
+
+      // Store current admin user
+      const currentUser = auth.currentUser;
+
+      firebase.auth().createUserWithEmailAndPassword(email, password)
+        .then((userCredential) => {
+          const user = userCredential.user;
+          
+          // Save user to Firestore
+          return db.collection('users').doc(user.uid).set({
+            email: email,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+            createdBy: currentUser.email
+          });
+        })
+        .then(() => {
+          messageDiv.innerHTML = `
+            <div class="alert alert-success">
+              <i class="fas fa-check-circle me-2"></i>User added successfully: ${email}
+            </div>
+          `;
+          this.reset();
+          
+          // Sign back in as admin
+          return auth.signInWithEmailAndPassword(adminEmail, 'admin_password_here');
+        })
+        .then(() => {
+          fetchUsers(); // Refresh user list
+        })
+        .catch((error) => {
+          messageDiv.innerHTML = `
+            <div class="alert alert-danger">
+              <i class="fas fa-exclamation-triangle me-2"></i>${error.message}
+            </div>
+          `;
+        })
+        .finally(() => {
+          submitBtn.innerHTML = originalText;
+          submitBtn.disabled = false;
+        });
+    });
+
+    // Fetch Users
+    function fetchUsers() {
+      const userList = document.getElementById('userList');
+      
+      db.collection('users').orderBy('createdAt', 'desc').get()
+        .then(snapshot => {
+          userList.innerHTML = '';
+          
+          if (snapshot.empty) {
+            userList.innerHTML = `
+              <div class="no-data">
+                <i class="fas fa-users"></i>
+                <p class="mb-0">No users registered yet.</p>
+              </div>
+            `;
+            return;
+          }
+
+          snapshot.forEach(doc => {
+            const userData = doc.data();
+            const createdDate = userData.createdAt ? 
+              userData.createdAt.toDate().toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric'
+              }) : 'Unknown';
+
+            const userItem = document.createElement('div');
+            userItem.className = 'user-item';
+            userItem.innerHTML = `
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <div class="fw-bold">
+                    <i class="fas fa-envelope me-2"></i>${userData.email}
+                  </div>
+                  <small class="opacity-75">
+                    <i class="fas fa-calendar-plus me-1"></i>Joined: ${createdDate}
+                    ${userData.createdBy ? `<span class="ms-2"><i class="fas fa-user-plus me-1"></i>Added by: ${userData.createdBy}</span>` : ''}
+                  </small>
+                </div>
+                <div class="text-success">
+                  <i class="fas fa-check-circle"></i> Active
+                </div>
+              </div>
+            `;
+            userList.appendChild(userItem);
+          });
+        })
+        .catch(error => {
+          userList.innerHTML = `
+            <div class="alert alert-danger">
+              <i class="fas fa-exclamation-triangle me-2"></i>Error fetching users: ${error.message}
+            </div>
+          `;
+        });
+    }
+
+    // Logout Handler
+    document.getElementById('logoutBtn').addEventListener('click', function() {
+      if (confirm('Are you sure you want to logout?')) {
+        auth.signOut().then(() => {
+          window.location.href = "index.html";
+        });
+      }
+    });
+
+    // Auto-refresh data every 30 seconds
+    setInterval(() => {
+      if (auth.currentUser && auth.currentUser.email === adminEmail) {
+        fetchUsers();
+      }
+    }, 30000);
+
+    // Initialize tooltips if needed
+    document.addEventListener('DOMContentLoaded', function() {
+      // Initialize any Bootstrap tooltips
+      const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+      const tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+      });
+    });
+  </script>
+</body>
+</html>
